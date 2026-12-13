@@ -1,0 +1,178 @@
+diff --git a/src/core/operations/RenderImage.mjs b/src/core/operations/RenderImage.mjs
+index 5dee6d3c88e0f62caa2cf2fae56cf7f197b57be6..18059257d5934fabfac0ae4b7eb669d093a52618 100644
+--- a/src/core/operations/RenderImage.mjs
++++ b/src/core/operations/RenderImage.mjs
+@@ -11,6 +11,37 @@ import OperationError from "../errors/OperationError.mjs";
+ import Utils from "../Utils.mjs";
+ import {isImage} from "../lib/FileType.mjs";
+ 
++/**
++ * How many leading bytes are inspected when looking for an SVG root element.
++ */
++const SVG_SNIFF_LENGTH = 65536;
++
++/**
++ * Matches the start of an SVG document: an optional byte order mark, XML declaration,
++ * processing instructions, comments and DOCTYPE, followed by the <svg> root element.
++ */
++const SVG_START = /^\uFEFF?\s*(?:(?:<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE\s+svg\b[^>[]*(?:\[[\s\S]*?\])?\s*>)\s*)*<svg[\s>/]/i;
++
++/**
++ * Inline styles for the "Background" argument.
++ */
++const BACKGROUNDS = {
++    "Checkerboard": "background-color:#fff;background-image:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0);background-size:16px 16px",
++    "White": "background-color:#fff",
++    "Black": "background-color:#000"
++};
++
++/**
++ * Checks whether the given bytes look like an SVG image.
++ *
++ * @param {byteArray|Uint8Array} buf
++ * @returns {boolean}
++ */
++function isSvg(buf) {
++    const head = new TextDecoder("utf-8", { fatal: false }).decode(Uint8Array.from(buf.slice(0, SVG_SNIFF_LENGTH)));
++    return SVG_START.test(head);
++}
++
+ /**
+  * Render Image operation
+  */
+@@ -24,7 +55,7 @@ class RenderImage extends Operation {
+ 
+         this.name = "Render Image";
+         this.module = "Image";
+-        this.description = "Displays the input as an image. Supports the following formats:<br><br><ul><li>jpg/jpeg</li><li>png</li><li>gif</li><li>webp</li><li>bmp</li><li>ico</li></ul>";
++        this.description = "Displays the input as an image. Supports the following formats:<br><br><ul><li>jpg/jpeg</li><li>png</li><li>gif</li><li>webp</li><li>bmp</li><li>ico</li><li>svg</li></ul><br>SVG images are shown as images, so scripts inside them do not run.<br><br>The background option paints behind the image, which helps to see white or transparent parts.";
+         this.inputType = "string";
+         this.outputType = "byteArray";
+         this.presentType = "html";
+@@ -33,6 +64,11 @@ class RenderImage extends Operation {
+                 "name": "Input format",
+                 "type": "option",
+                 "value": ["Raw", "Base64", "Hex"]
++            },
++            {
++                "name": "Background",
++                "type": "option",
++                "value": ["None", "Checkerboard", "White", "Black"]
+             }
+         ];
+         this.checks = [
+@@ -75,7 +111,7 @@ class RenderImage extends Operation {
+         }
+ 
+         // Determine file type
+-        if (!isImage(input)) {
++        if (!isImage(input) && !isSvg(input)) {
+             throw new OperationError("Invalid file type");
+         }
+ 
+@@ -86,15 +122,16 @@ class RenderImage extends Operation {
+      * Displays the image using HTML for web apps.
+      *
+      * @param {byteArray} data
++     * @param {Object[]} args
+      * @returns {html}
+      */
+-    async present(data) {
++    async present(data, args) {
+         if (!data.length) return "";
+ 
+         let dataURI = "data:";
+ 
+-        // Determine file type
+-        const mime = isImage(data);
++        // Determine file type. SVG is only ever shown through <img>, where scripts do not run.
++        const mime = isImage(data) || (isSvg(data) ? "image/svg+xml" : null);
+         if (mime) {
+             dataURI += mime + ";";
+         } else {
+@@ -104,6 +141,10 @@ class RenderImage extends Operation {
+         // Add image data to URI
+         dataURI += "base64," + toBase64(data);
+ 
++        const background = args && Object.prototype.hasOwnProperty.call(BACKGROUNDS, args[1]) ? BACKGROUNDS[args[1]] : null;
++        if (background) {
++            return "<img src='" + dataURI + "' style='" + background + "'>";
++        }
+         return "<img src='" + dataURI + "'>";
+     }
+ 
+diff --git a/tests/operations/tests/Image.mjs b/tests/operations/tests/Image.mjs
+index 2cd5c1cd56106348350a5bd0e075cb1db9716e7a..b3ae78e0405986273f77ae3c74246310b250dc61 100644
+--- a/tests/operations/tests/Image.mjs
++++ b/tests/operations/tests/Image.mjs
+@@ -45,6 +45,70 @@ TestRegister.addTests([
+             { op: "Render Image", args: ["Base64"] }
+         ]
+     },
++    {
++        name: "Render Image: raw svg",
++        input: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- test -->\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"4\" height=\"4\"><rect width=\"4\" height=\"4\" fill=\"#fff\"/></svg>",
++        expectedOutput: "<img src='data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCEtLSB0ZXN0IC0tPgo8c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjQiIGhlaWdodD0iNCI+PHJlY3Qgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg=='>",
++        recipeConfig: [
++            { op: "Render Image", args: ["Raw", "None"] }
++        ]
++    },
++    {
++        name: "Render Image: base64 svg",
++        input: "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCEtLSB0ZXN0IC0tPgo8c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjQiIGhlaWdodD0iNCI+PHJlY3Qgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==",
++        expectedOutput: "<img src='data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCEtLSB0ZXN0IC0tPgo8c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjQiIGhlaWdodD0iNCI+PHJlY3Qgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg=='>",
++        recipeConfig: [
++            { op: "Render Image", args: ["Base64"] }
++        ]
++    },
++    {
++        name: "Render Image: svg with byte order mark and leading whitespace",
++        input: "\ufeff\n  <svg width=\"1\" height=\"1\"></svg>",
++        expectedOutput: "<img src='data:image/svg+xml;base64,77u/CiAgPHN2ZyB3aWR0aD0iMSIgaGVpZ2h0PSIxIj48L3N2Zz4='>",
++        recipeConfig: [
++            { op: "Render Image", args: ["Raw"] }
++        ]
++    },
++    {
++        name: "Render Image: svg with scripts is only shown as an image",
++        input: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIG9ubG9hZD0iYWxlcnQoMSkiPjxzY3JpcHQ+YWxlcnQoMik8L3NjcmlwdD48L3N2Zz4=",
++        expectedOutput: "<img src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIG9ubG9hZD0iYWxlcnQoMSkiPjxzY3JpcHQ+YWxlcnQoMik8L3NjcmlwdD48L3N2Zz4='>",
++        recipeConfig: [
++            { op: "Render Image", args: ["Base64"] }
++        ]
++    },
++    {
++        name: "Render Image: svg on a black background",
++        input: "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCEtLSB0ZXN0IC0tPgo8c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjQiIGhlaWdodD0iNCI+PHJlY3Qgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==",
++        expectedOutput: "<img src='data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCEtLSB0ZXN0IC0tPgo8c3ZnIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgd2lkdGg9IjQiIGhlaWdodD0iNCI+PHJlY3Qgd2lkdGg9IjQiIGhlaWdodD0iNCIgZmlsbD0iI2ZmZiIvPjwvc3ZnPg==' style='background-color:#000'>",
++        recipeConfig: [
++            { op: "Render Image", args: ["Base64", "Black"] }
++        ]
++    },
++    {
++        name: "Render Image: png on a checkerboard background",
++        input: "89504e470d0a1a0a",
++        expectedOutput: "<img src='data:image/png;base64,iVBORw0KGgo=' style='background-color:#fff;background-image:conic-gradient(#ccc 25%,#fff 0 50%,#ccc 0 75%,#fff 0);background-size:16px 16px'>",
++        recipeConfig: [
++            { op: "Render Image", args: ["Hex", "Checkerboard"] }
++        ]
++    },
++    {
++        name: "Render Image: html containing an svg is not an image",
++        input: "<html><body><svg width=\"1\" height=\"1\"></svg></body></html>",
++        expectedOutput: "Invalid file type",
++        recipeConfig: [
++            { op: "Render Image", args: ["Raw"] }
++        ]
++    },
++    {
++        name: "Render Image: text mentioning svg is not an image",
++        input: "not an <svg> image",
++        expectedOutput: "Invalid file type",
++        recipeConfig: [
++            { op: "Render Image", args: ["Raw"] }
++        ]
++    },
+     {
+         name: "Generate Image: empty mode",
+         input: "",

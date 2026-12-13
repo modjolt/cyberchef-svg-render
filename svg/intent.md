@@ -1,0 +1,1 @@
+Feature request: Render SVG Images (gchq/CyberChef#1393): Render Image shows SVG images (raw, Base64 or hex input), safely as an image so no script in the SVG runs, with an optional background (none, checkerboard, white, black) so white or transparent shapes become visible

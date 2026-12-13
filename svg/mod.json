@@ -1,0 +1,59 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.3.0-rc.23",
+  "id": "svg",
+  "title": "Render Image shows SVG images in CyberChef, safely, with a background option",
+  "author": "ModJolt",
+  "app": "gchq/CyberChef",
+  "upstream": "https://github.com/gchq/CyberChef.git",
+  "base": {
+    "ref": "v11.7.0",
+    "sha": "2380912b8dc8bff57db7bee5826f03ce1ea9cbba"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "svg-renders",
+      "run": "node \"$MODJOLT_CHECKS/svg.mjs\" proof"
+    },
+    {
+      "name": "other-images-unchanged",
+      "run": "node \"$MODJOLT_CHECKS/svg.mjs\" guard"
+    }
+  ],
+  "files": [
+    "src/core/operations/RenderImage.mjs",
+    "tests/operations/tests/Image.mjs"
+  ],
+  "guards": [
+    "other-images-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "svg-renders"
+    ],
+    "guards": [
+      "other-images-unchanged"
+    ],
+    "on": {
+      "version": "v11.7.0",
+      "commit": "2380912b8dc8bff57db7bee5826f03ce1ea9cbba",
+      "os": "darwin-arm64",
+      "node": "24.21.0",
+      "date": "2026-12-12"
+    }
+  },
+  "setup": {
+    "install": "npm ci",
+    "test": "npx grunt configTests && node --no-warnings --no-deprecation --openssl-legacy-provider --trace-uncaught tests/operations/index.mjs",
+    "hints": [
+      "package.json has a build script (npx grunt prod). If the app must be built before it runs: modjolt config build \"npm run build\"",
+      "the test script chains several suites with &&; a failure in the first hides the rest. Consider: modjolt config test \"<suite one>; <suite two>\""
+    ],
+    "run": "npx grunt dev --port=47393",
+    "build": "npx grunt prod && rm -rf \"$MODJOLT_BUILD/app\" && mkdir -p \"$MODJOLT_BUILD/app\" && cp -R build/prod/. \"$MODJOLT_BUILD/app/\" && rm -f \"$MODJOLT_BUILD\"/app/*.zip && rm -rf build/prod"
+  },
+  "hash": "82ef1cff40c1f4a9fcfb6b50f3373f932cdbda4b066c091bb5c3d25f6b6ee327"
+}
