@@ -13,7 +13,7 @@ In [CyberChef](https://github.com/gchq/CyberChef) **v11.7.0**, the Render Image 
 | System | This mod | How we know |
 |---|---|---|
 | macOS (Apple silicon) | Not supported in 0.4.0-rc.2 | Its checks drive a browser, and on macOS ModJolt starts no browser for someone else's code. After your approval the import stops with the reason; `modjolt abort` leaves the mod out. |
-| Linux | Not yet verified | This mod's checks have not been run on Linux yet. |
+| Linux | Not yet verified | Tried by the maintainers, not verified yet: the no-network install-scripts step of 0.4.0-rc.2's isolated install fails in a Debian 13 VM: chromedriver's install script downloads its binary. |
 
 Build notes: Node.js 24 (its checks were recorded with 24.21.0). Builds the app before its checks.
 
