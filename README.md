@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by GCHQ or the CyberChef project.
 
-**Not a Mac install.** The app runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
 
 ![CyberChef Render Image with a Base64 SVG input showing a demo logo on a checkerboard background](images/demo-logo-checkerboard.png)
 
@@ -19,7 +19,7 @@ In [CyberChef](https://github.com/gchq/CyberChef) **v11.7.0**, the Render Image 
 /plugin install modjolt --marketplace modjolt/modjolt
 ```
 
-**2.** On Linux, paste. On a Mac, this does not produce a running app.
+**2.** Paste:
 
 ```text
 Give me gchq/CyberChef with this exact mod: https://github.com/modjolt/cyberchef-svg-render/tree/eff814b924442c9d34240e1b048e6427e5d5aae7/svg and nothing else. Use ModJolt from its Claude Code plugin; if ModJolt is not installed, stop and ask me to run /plugin install modjolt --marketplace modjolt/modjolt first. Use a fresh copy of the CyberChef version the mod names. Show me what the mod changes and stop for my own approval before any third-party code runs. Then open the working app.
@@ -39,8 +39,8 @@ Render Image detects SVG (Raw, Hex or Base64 input, with XML declaration, commen
 
 | | Application runtime | Check record |
 |---|---|---|
-| macOS | Not supported. | Not recorded. Not run in the Mac Linux VM either. |
-| Linux | The app runs on Linux. | 2026-12-13, Debian 13 virtual machine, not hardware. Code: CyberChef v11.7.0, mod tree `eff814b924442c9d34240e1b048e6427e5d5aae7`. Evidence: `svg/images/demo-logo-checkerboard.png` in that tree. Checks: `svg-renders` and `other-images-unchanged`. |
+| macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-15, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. See Linux. |
+| Linux | The app runs on Linux. | Debian 13 virtual machine, not hardware. Date not recorded. Code: CyberChef v11.7.0, mod tree `eff814b924442c9d34240e1b048e6427e5d5aae7`. Evidence: `svg/images/demo-logo-checkerboard.png` in that tree. Checks: `svg-renders` and `other-images-unchanged`. |
 
 Checked with Node.js 24. Node.js 24 (its checks were recorded with 24.21.0). Builds the app before its checks.
 
