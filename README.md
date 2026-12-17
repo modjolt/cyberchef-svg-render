@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by GCHQ or the CyberChef project.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
 
 ![CyberChef Render Image with a Base64 SVG input showing a demo logo on a checkerboard background](images/demo-logo-checkerboard.png)
 
@@ -42,7 +42,7 @@ Render Image detects SVG (Raw, Hex or Base64 input, with XML declaration, commen
 | | Application runtime | Check record |
 |---|---|---|
 | macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-15, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. See Linux. |
-| Linux | The app runs on Linux. | Debian 13 virtual machine, not hardware. Date not recorded. Code: CyberChef v11.7.0, mod tree `eff814b924442c9d34240e1b048e6427e5d5aae7`. Evidence: `svg/images/demo-logo-checkerboard.png` in that tree. Checks: `svg-renders` and `other-images-unchanged`. |
+| Linux | The app runs on Linux. | Debian 13 virtual machine. Code: CyberChef v11.7.0, mod tree `eff814b924442c9d34240e1b048e6427e5d5aae7`. Evidence: `svg/images/demo-logo-checkerboard.png` in that tree. Checks: `svg-renders` and `other-images-unchanged`. |
 
 Checked with Node.js 24. Node.js 24 (its checks were recorded with 24.21.0). Builds the app before its checks.
 
