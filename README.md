@@ -13,6 +13,8 @@
 
 In [CyberChef](https://github.com/gchq/CyberChef) **v11.7.0**, the Render Image operation shows SVG images, safely as an image with no script running, with an optional checkerboard, white or black background.
 
+**Asked for in** [CyberChef #1393](https://github.com/gchq/CyberChef/issues/1393) ([our answer](https://github.com/gchq/CyberChef/issues/1393#issuecomment-7661486025)).
+
 ## Install
 
 **1.** Once, in Claude Code:
