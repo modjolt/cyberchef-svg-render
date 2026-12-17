@@ -5,8 +5,6 @@
 
 **Official ModJolt mod.** Not endorsed by GCHQ or the CyberChef project.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
-
 ![CyberChef Render Image with a Base64 SVG input showing a demo logo on a checkerboard background](images/demo-logo-checkerboard.png)
 
 **Download it, ready to use:** [CyberChef 11.7.0 with Brotli, Zstandard and SVG rendering](https://github.com/modjolt/cyberchef-zstd/releases/tag/v11.7.0-1) (51 MB), with instructions. It works offline.
@@ -16,6 +14,8 @@ In [CyberChef](https://github.com/gchq/CyberChef) **v11.7.0**, the Render Image 
 **Asked for in** [CyberChef #1393](https://github.com/gchq/CyberChef/issues/1393) ([our answer](https://github.com/gchq/CyberChef/issues/1393#issuecomment-7661486025)).
 
 ## Install
+
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
 
 **1.** Once, in Claude Code:
 
