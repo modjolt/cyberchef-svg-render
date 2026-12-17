@@ -9,6 +9,8 @@
 
 ![CyberChef Render Image with a Base64 SVG input showing a demo logo on a checkerboard background](images/demo-logo-checkerboard.png)
 
+**Download it, ready to use:** [CyberChef 11.7.0 with Brotli, Zstandard and SVG rendering](https://github.com/modjolt/cyberchef-zstd/releases/tag/v11.7.0-1) (51 MB), with instructions. It works offline.
+
 In [CyberChef](https://github.com/gchq/CyberChef) **v11.7.0**, the Render Image operation shows SVG images, safely as an image with no script running, with an optional checkerboard, white or black background.
 
 ## Install
